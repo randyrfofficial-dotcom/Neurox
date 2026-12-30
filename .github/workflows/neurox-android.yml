@@ -1,0 +1,140 @@
+name: Compilar Neurox Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/neurox-android.yml'
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: neurox-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-debug-apk:
+    name: APK debug arm64 para probar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      NDK_VERSION: 27.2.12479018
+      SRC: neurox-src/Neurox-v0.1.0-source
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Reconstruir y verificar la fuente completa
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat source-parts/neurox-source.zip.b64.part* | base64 --decode > Neurox-v0.1.0-source.zip
+          echo '8df572c0912de540efb4abbc76616bad0eab4743d2afb73aaead035a74171905  Neurox-v0.1.0-source.zip' | sha256sum --check -
+          mkdir -p neurox-src
+          unzip -q Neurox-v0.1.0-source.zip -d neurox-src
+          test -f "$SRC/frontend/package-lock.json"
+          test -d "$SRC/android/src-tauri/gen/android"
+          find "$SRC" -type f | wc -l
+      - name: Node 22.22 y npm fijado por package.json
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.0
+          cache: npm
+          cache-dependency-path: neurox-src/Neurox-v0.1.0-source/frontend/package-lock.json
+      - name: Instalar npm 11.19.0 e instalar dependencias exactas
+        working-directory: neurox-src/Neurox-v0.1.0-source/frontend
+        run: |
+          npm install --global npm@11.19.0
+          npm --version
+          npm ci
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            neurox-src/Neurox-v0.1.0-source/android/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties
+            neurox-src/Neurox-v0.1.0-source/android/src-tauri/gen/android/**/*.gradle.kts
+      - name: Android SDK 37 y NDK 27
+        uses: android-actions/setup-android@v4
+      - name: Instalar plataforma Android 37 y NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-37" "ndk;${NDK_VERSION}"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+      - name: Rust 1.89 con destino Android arm64
+        uses: dtolnay/rust-toolchain@1.89.0
+        with:
+          targets: aarch64-linux-android
+      - name: Caché de Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: neurox-src/Neurox-v0.1.0-source/android/src-tauri
+      - name: Compilar el frontend para Tauri
+        working-directory: neurox-src/Neurox-v0.1.0-source/frontend
+        run: npm run build:tauri
+      - name: Compilar APK debug arm64 con Tauri
+        working-directory: neurox-src/Neurox-v0.1.0-source/android
+        shell: bash
+        run: |
+          set -o pipefail
+          chmod +x src-tauri/gen/android/gradlew || true
+          ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64 --ci 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+      - name: Preparar la APK con nombre claro
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find "$SRC/android/src-tauri/gen/android/app/build/outputs/apk" -type f -name '*.apk' | sort)
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo 'No se encontró ninguna APK generada'
+            exit 1
+          fi
+          printf 'APK generada: %s\n' "${apks[@]}"
+          mkdir -p dist-artifact
+          cp "${apks[0]}" dist-artifact/Neurox-v0.1.0-debug-arm64.apk
+          sha256sum dist-artifact/Neurox-v0.1.0-debug-arm64.apk | tee dist-artifact/Neurox-v0.1.0-debug-arm64.apk.sha256
+          ls -lh dist-artifact/
+      - name: Subir la APK como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Neurox-v0.1.0-debug-arm64
+          path: |
+            dist-artifact/Neurox-v0.1.0-debug-arm64.apk
+            dist-artifact/Neurox-v0.1.0-debug-arm64.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publicar también la APK en una release de prueba
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="neurox-v0.1.0-debug-${{ github.run_number }}"
+          gh release create "$tag" \
+            dist-artifact/Neurox-v0.1.0-debug-arm64.apk \
+            dist-artifact/Neurox-v0.1.0-debug-arm64.apk.sha256 \
+            --title "Neurox v0.1.0 debug arm64 (run ${{ github.run_number }})" \
+            --notes "APK debug instalable para probar en el Honor. Firma debug, no de publicación. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - name: Avisar el fallo en un issue con el final del registro
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          {
+            echo "La compilación de Neurox falló."
+            echo
+            echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo '```text'
+            tail -n 120 build.log 2>/dev/null || echo 'Sin build.log; revisar el paso fallido en Actions.'
+            echo '```'
+          } > failure.md
+          gh issue create --title "Fallo compilando Neurox (run ${{ github.run_number }})" --body-file failure.md || true
