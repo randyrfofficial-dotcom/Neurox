@@ -1,0 +1,82 @@
+{
+  "zip_name": "Neurox-v0.1.0-source.zip",
+  "zip_bytes": 54989728,
+  "zip_sha256": "8df572c0912de540efb4abbc76616bad0eab4743d2afb73aaead035a74171905",
+  "parts": [
+    {
+      "path": "source-parts/neurox-source.zip.b64.part00",
+      "bytes": 4900000,
+      "sha256": "1c742287e4bec2a04882ea324e15281ac876e94fee8ef7909c2a708b7b96733b"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part01",
+      "bytes": 4900000,
+      "sha256": "dfd6c91eb3c4b372bc6d8aa619f39591abcc23f2c35924a18106bedb9cc85fa2"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part02",
+      "bytes": 4900000,
+      "sha256": "14f24bf5b51621b430945b4206e2517fcfc8e581fede41140c753f4cbf061e70"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part03",
+      "bytes": 4900000,
+      "sha256": "05b474a31ea415f1d216da079c8ff6b1f0d5e3cfd309c5fe4a47caf624c1085f"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part04",
+      "bytes": 4900000,
+      "sha256": "8010c2e2c4ea16cbe73873404a7c95243a4640a376e650e2b09af6c19a7c6574"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part05",
+      "bytes": 4900000,
+      "sha256": "66f38fc09b439e547bc6eaade419e189375cb5d0c4a8ed9f1d690c0924a48222"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part06",
+      "bytes": 4900000,
+      "sha256": "1d3b6c441389edf504612cbe965bf25b82dbfaba418e3d1d28db97e4932db8da"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part07",
+      "bytes": 4900000,
+      "sha256": "33f8c6bc691110378e28c294f038a33b033941e5838c7b9446fb4866c0d85bd0"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part08",
+      "bytes": 4900000,
+      "sha256": "4cf990d3615d726449fddf912aa7d5e503588b1f1b579f142b7585f82c2f1702"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part09",
+      "bytes": 4900000,
+      "sha256": "ccad1862d3357f11bc4b20fb38d534718ad62b986ad5b299681f9b346c08410c"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part10",
+      "bytes": 4900000,
+      "sha256": "9b126c98e2f010aad5bc1e1847640e2fe57229b40fc17e5bbe2ef82e34e48f95"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part11",
+      "bytes": 4900000,
+      "sha256": "b9837c0154393bc627aa318575e5d8d2c93caa1f9dde223f00c81aea1ba508b0"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part12",
+      "bytes": 4900000,
+      "sha256": "c9821f629085dba6080487343b8029c53b55947cd1bd8c2cbb856247bc23479a"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part13",
+      "bytes": 4900000,
+      "sha256": "019fe001a7597a7ffae7967def158009d47a806b2068cdb0595912d00535090e"
+    },
+    {
+      "path": "source-parts/neurox-source.zip.b64.part14",
+      "bytes": 4719640,
+      "sha256": "ea635ad3ba23944597f63ec64595479381fd66c84a5a2ede6881dab7436ce17f"
+    }
+  ]
+}
