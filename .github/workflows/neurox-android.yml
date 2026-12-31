@@ -23,7 +23,7 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       NDK_VERSION: 27.2.12479018
-      SRC: neurox-src/Neurox-v0.1.0-source
+      SRC: neurox-src/Neurox-v0.1.1-source
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
@@ -31,10 +31,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat source-parts/neurox-source.zip.b64.part* | base64 --decode > Neurox-v0.1.0-source.zip
-          echo '8df572c0912de540efb4abbc76616bad0eab4743d2afb73aaead035a74171905  Neurox-v0.1.0-source.zip' | sha256sum --check -
+          cat source-parts/neurox-source.zip.b64.part* | base64 --decode > Neurox-v0.1.1-source.zip
+          echo 'abbac54f55edcb766ab3f8c85ed24c834aa5313162ddbf447e24da62316bfbe9  Neurox-v0.1.1-source.zip' | sha256sum --check -
           mkdir -p neurox-src
-          unzip -q Neurox-v0.1.0-source.zip -d neurox-src
+          unzip -q Neurox-v0.1.1-source.zip -d neurox-src
           test -f "$SRC/frontend/package-lock.json"
           test -d "$SRC/android/src-tauri/gen/android"
           find "$SRC" -type f | wc -l
@@ -43,9 +43,9 @@ jobs:
         with:
           node-version: 22.22.0
           cache: npm
-          cache-dependency-path: neurox-src/Neurox-v0.1.0-source/frontend/package-lock.json
+          cache-dependency-path: neurox-src/Neurox-v0.1.1-source/frontend/package-lock.json
       - name: Instalar npm 11.19.0 e instalar dependencias exactas
-        working-directory: neurox-src/Neurox-v0.1.0-source/frontend
+        working-directory: neurox-src/Neurox-v0.1.1-source/frontend
         run: |
           npm install --global npm@11.19.0
           npm --version
@@ -57,8 +57,8 @@ jobs:
           java-version: '17'
           cache: gradle
           cache-dependency-path: |
-            neurox-src/Neurox-v0.1.0-source/android/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties
-            neurox-src/Neurox-v0.1.0-source/android/src-tauri/gen/android/**/*.gradle.kts
+            neurox-src/Neurox-v0.1.1-source/android/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties
+            neurox-src/Neurox-v0.1.1-source/android/src-tauri/gen/android/**/*.gradle.kts
       - name: Android SDK 37 y NDK 27
         uses: android-actions/setup-android@v4
       - name: Instalar plataforma Android 37 y NDK
@@ -76,12 +76,12 @@ jobs:
       - name: Caché de Rust
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: neurox-src/Neurox-v0.1.0-source/android/src-tauri
+          workspaces: neurox-src/Neurox-v0.1.1-source/android/src-tauri
       - name: Compilar el frontend para Tauri
-        working-directory: neurox-src/Neurox-v0.1.0-source/frontend
+        working-directory: neurox-src/Neurox-v0.1.1-source/frontend
         run: npm run build:tauri
       - name: Compilar APK debug arm64 con Tauri
-        working-directory: neurox-src/Neurox-v0.1.0-source/android
+        working-directory: neurox-src/Neurox-v0.1.1-source/android
         shell: bash
         run: |
           set -o pipefail
@@ -98,16 +98,16 @@ jobs:
           fi
           printf 'APK generada: %s\n' "${apks[@]}"
           mkdir -p dist-artifact
-          cp "${apks[0]}" dist-artifact/Neurox-v0.1.0-debug-arm64.apk
-          sha256sum dist-artifact/Neurox-v0.1.0-debug-arm64.apk | tee dist-artifact/Neurox-v0.1.0-debug-arm64.apk.sha256
+          cp "${apks[0]}" dist-artifact/Neurox-v0.1.1-debug-arm64.apk
+          sha256sum dist-artifact/Neurox-v0.1.1-debug-arm64.apk | tee dist-artifact/Neurox-v0.1.1-debug-arm64.apk.sha256
           ls -lh dist-artifact/
       - name: Subir la APK como artefacto descargable
         uses: actions/upload-artifact@v4
         with:
-          name: Neurox-v0.1.0-debug-arm64
+          name: Neurox-v0.1.1-debug-arm64
           path: |
-            dist-artifact/Neurox-v0.1.0-debug-arm64.apk
-            dist-artifact/Neurox-v0.1.0-debug-arm64.apk.sha256
+            dist-artifact/Neurox-v0.1.1-debug-arm64.apk
+            dist-artifact/Neurox-v0.1.1-debug-arm64.apk.sha256
           if-no-files-found: error
           retention-days: 30
       - name: Publicar también la APK en una release de prueba
@@ -116,11 +116,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="neurox-v0.1.0-debug-${{ github.run_number }}"
+          tag="neurox-v0.1.1-debug-${{ github.run_number }}"
           gh release create "$tag" \
-            dist-artifact/Neurox-v0.1.0-debug-arm64.apk \
-            dist-artifact/Neurox-v0.1.0-debug-arm64.apk.sha256 \
-            --title "Neurox v0.1.0 debug arm64 (run ${{ github.run_number }})" \
+            dist-artifact/Neurox-v0.1.1-debug-arm64.apk \
+            dist-artifact/Neurox-v0.1.1-debug-arm64.apk.sha256 \
+            --title "Neurox v0.1.1 debug arm64 (run ${{ github.run_number }})" \
             --notes "APK debug instalable para probar en el Honor. Firma debug, no de publicación. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
       - name: Avisar el fallo en un issue con el final del registro
         if: failure()
